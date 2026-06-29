@@ -1,11 +1,14 @@
 import { useState } from "react"
 import { validateDeadline } from "./CreateProjectMenu";
+import Modal from "./Modal";
 
 export default function Project({ project, onSaveEdit, onDelete, onAddTask, onTaskComplete }) {
     const [editing, setEditing] = useState(false);
     const [priorityValue, setPriorityValue] = useState(2);
     const [statusFilter, setStatusFilter] = useState("all");
     const [priorityFilter, setPriorityFilter] = useState("all");
+    const [modalConfig, setModalConfig] = useState({isOpen: false, type: null});
+    const [pendingFormData, setPendingFormData] = useState(null);
 
     function getPriorityLabel(value) {
         if (value === "1") {
@@ -49,9 +52,28 @@ export default function Project({ project, onSaveEdit, onDelete, onAddTask, onTa
                 alert("Select a valid deadline for your project");
                 return;
             }
-            onSaveEdit({ ...updatedData, id: project.id });
+            setPendingFormData(updatedData);
+            setModalConfig({isOpen: true, type: "save"});
+        } else {
+            setEditing(true);
         }
-        setEditing(prev => !prev);
+    }
+
+    function confirmSave() {
+        onSaveEdit({...pendingFormData, id: project.id});
+        setEditing(false);
+        setPendingFormData(null);
+        setModalConfig({isOpen: false, type: null});
+    }
+
+    function confirmDelete() {
+        onDelete(project.id);
+        setModalConfig({isOpen: false, type: null});
+    }
+
+    function closeModal() {
+        setModalConfig({isOpen: false, type: null});
+        setPendingFormData(null);
     }
 
     function renderTasks() {
@@ -116,6 +138,26 @@ export default function Project({ project, onSaveEdit, onDelete, onAddTask, onTa
 
     return (
         <div className="w-full max-w-[42rem] bg-white p-6 sm:p-8 rounded-2xl border border-stone-200 shadow-sm animate-fade-in">
+            <Modal 
+                isOpen={modalConfig.isOpen && modalConfig.type === "delete"} 
+                onClose={closeModal} 
+                onConfirm={confirmDelete}
+                title="Delete Project?"
+                confirmText="Yes, delete it"
+                isDanger={true}
+            >
+                Are you sure you want to permanently delete <strong>{project.title}</strong>?
+            </Modal>
+
+            <Modal 
+                isOpen={modalConfig.isOpen && modalConfig.type === "save"} 
+                onClose={closeModal} 
+                onConfirm={confirmSave}
+                title="Save Changes?"
+                confirmText="Save changes"
+            >
+                Are you sure you want to overwrite the project details for <strong>{project.title}</strong>?
+            </Modal>
             <form className="border-b border-stone-100 pb-6" onSubmit={handleFormSubmit}>
                 {editing ? (
                     <div className="space-y-4">
@@ -144,7 +186,11 @@ export default function Project({ project, onSaveEdit, onDelete, onAddTask, onTa
                     </div>
                 )}
                 <div className="flex justify-end gap-2 mt-6">
-                    <button onClick={() => onDelete(project.id)} type="button" className="px-3 py-2 text-sm font-semibold text-rose-600 hover:text-rose-800 transition-colors">
+                    <button 
+                        onClick={() => setModalConfig({isOpen: true, type: "delete"})} 
+                        type="button" 
+                        className="px-3 py-2 text-sm font-semibold text-rose-600 hover:text-rose-800 transition-colors"
+                    >
                         Delete
                     </button>
                     <button type="submit" className="px-4 py-2 text-sm font-semibold text-stone-50 bg-stone-800 hover:bg-stone-700 rounded-xl shadow-sm transition-colors">
