@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Sidebar from "./components/Sidebar";
 import CreateProjectMenu from "./components/CreateProjectMenu";
 import Project from "./components/Project";
@@ -6,7 +6,19 @@ import img from "./assets/no-projects.png"
 
 function App() {
   const [displayCreateProject, setDisplayCreateProject] = useState(false);
-  const [projects, setProjects] = useState([]);
+
+  const [projects, setProjects] = useState(() => {
+    const savedProjects = localStorage.getItem("pm_projects");
+    if (savedProjects) {
+      return JSON.parse(savedProjects);
+    }
+    return [];
+  });
+
+  useEffect(() => {
+    localStorage.setItem("pm_projects", JSON.stringify(projects));
+  }, [projects]);
+
   const [selectedProjectId, setSelectedProjectId] = useState(null);
 
   function handleAddProjectMenu() {
