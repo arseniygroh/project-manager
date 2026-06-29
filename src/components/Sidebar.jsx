@@ -1,4 +1,9 @@
-export default function Sidebar({handleAddProjectMenu, projects}) {
+export default function Sidebar({handleAddProjectMenu, projects, handleSelectProjectId}) {
+
+    function handleProjectClick(e) {
+        handleSelectProjectId(e.currentTarget.dataset.projectId);
+    }
+
     return (
         <aside>
             <h2>Your projects</h2>
@@ -7,7 +12,7 @@ export default function Sidebar({handleAddProjectMenu, projects}) {
                 {projects.map(item => {
                     return (
                         <li key={item.id}>
-                            <button data-project-id={item.id} type="button">{item.title}</button>
+                            <button onClick={handleProjectClick} data-project-id={item.id} type="button">{item.title}</button>
                         </li>
                     )
                 })}

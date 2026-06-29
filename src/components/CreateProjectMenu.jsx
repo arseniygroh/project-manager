@@ -1,6 +1,6 @@
 export default function CreateProjectMenu({ onCancel, onSave }) {
     
-    const handleSubmit = e => {
+    function handleSubmit(e) {
         e.preventDefault(); 
     
         const formData = new FormData(e.target);
