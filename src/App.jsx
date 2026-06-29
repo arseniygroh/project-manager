@@ -23,7 +23,8 @@ function App() {
         id: crypto.randomUUID(),
         title: projectData.title,
         description: projectData.description,
-        deadline: projectData.deadline
+        deadline: projectData.deadline,
+        tasks: []
       };
 
       return [...prev, newProject];
@@ -66,6 +67,49 @@ function App() {
     setSelectedProjectId(null);
   }
 
+  function handleAddTask(projectId, taskTitle, taskPriority) {
+    setProjects(prev => {
+      return prev.map(project => {
+        if (project.id === projectId) {
+          const newTask = {
+            id: crypto.randomUUID(),
+            title: taskTitle,
+            priority: taskPriority,
+            status: "pending",
+            createdAt: new Date().toISOString()
+          };
+          return {
+            ...project,
+            tasks: [...project.tasks, newTask]
+          };
+        }
+        return project;
+      });
+    });
+  }
+
+  function handleTaskCompletion(projectId, taskId) {
+    setProjects(prev => {
+      return prev.map(project => {
+          if (project.id === projectId) {
+            return {
+              ...project,
+              tasks: project.tasks.map(task => {
+                if (task.id === taskId) {
+                  return { 
+                    ...task, 
+                    status: "completed" 
+                  }; 
+                }
+                return task;
+              })
+            };
+          }
+          return project;
+      });
+    });
+  }
+
 
   return (
     <>
@@ -87,6 +131,8 @@ function App() {
             project={getProject()}
             onSaveEdit={handleProjectEdit}
             onDelete={handleProjectDelete}
+            onAddTask={handleAddTask}
+            onTaskComplete={handleTaskCompletion}
           />
         )}
       </main>
