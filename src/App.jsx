@@ -2,6 +2,7 @@ import { useState } from "react";
 import Sidebar from "./components/Sidebar";
 import CreateProjectMenu from "./components/CreateProjectMenu";
 import Project from "./components/Project";
+import img from "./assets/no-projects.png"
 
 function App() {
   const [displayCreateProject, setDisplayCreateProject] = useState(false);
@@ -26,10 +27,8 @@ function App() {
         deadline: projectData.deadline,
         tasks: []
       };
-
       return [...prev, newProject];
     });
-    
     setDisplayCreateProject(false);
   }
 
@@ -78,10 +77,7 @@ function App() {
             status: "pending",
             createdAt: new Date().toISOString()
           };
-          return {
-            ...project,
-            tasks: [...project.tasks, newTask]
-          };
+          return { ...project, tasks: [...project.tasks, newTask] };
         }
         return project;
       });
@@ -96,10 +92,7 @@ function App() {
               ...project,
               tasks: project.tasks.map(task => {
                 if (task.id === taskId) {
-                  return { 
-                    ...task, 
-                    status: "completed" 
-                  }; 
+                  return { ...task, status: "completed" };
                 }
                 return task;
               })
@@ -110,23 +103,36 @@ function App() {
     });
   }
 
-
   return (
-    <>
-      <h1 className="my-8 text-center text-5xl font-bold">Project Manager</h1>
+    <div className="h-screen flex bg-stone-50 text-stone-800 antialiased">
       <Sidebar 
         handleAddProjectMenu={handleAddProjectMenu} 
         projects={projects}
         handleSelectProjectId={handleSelectProjectId}
       />
-      <main>
-        {displayCreateProject && (
-          <CreateProjectMenu 
-            onCancel={handleCancelClick} 
-            onSave={handleSaveClick}
-          />
+      
+      <main className="flex-1 overflow-y-auto px-8 py-16 flex flex-col items-center">
+        {!displayCreateProject && !selectedProjectId && (
+          <div className="text-center mt-24 space-y-4 max-w-sm flex flex-col items-center">
+            <img src={img} alt="No project image"/>
+            <h2 className="text-2xl font-bold text-stone-700">No Project Selected</h2>
+            <p className="text-stone-500 text-sm leading-relaxed">
+              Select an existing project from the sidebar list or get started by creating a brand-new workspace.
+            </p>
+            <button 
+              onClick={handleAddProjectMenu} 
+              className="mt-2 px-4 py-2 text-sm font-semibold text-stone-100 bg-stone-800 hover:bg-stone-700 rounded-lg transition-all shadow-sm"
+            >
+              + Create New Project
+            </button>
+          </div>
         )}
-        {selectedProjectId && (
+
+        {displayCreateProject && (
+          <CreateProjectMenu onCancel={handleCancelClick} onSave={handleSaveClick}/>
+        )}
+        
+        {selectedProjectId && getProject() && (
           <Project 
             project={getProject()}
             onSaveEdit={handleProjectEdit}
@@ -136,7 +142,7 @@ function App() {
           />
         )}
       </main>
-    </>
+    </div>
   );
 }
 
