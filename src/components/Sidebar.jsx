@@ -1,8 +1,8 @@
-export default function Sidebar() {
+export default function Sidebar({handleAddProjectMenu}) {
     return (
         <aside>
             <h2>Your projects</h2>
-            <button type="button">+ Add Project</button>
+            <button onClick={handleAddProjectMenu} type="button">+ Add Project</button>
         </aside>
     )
 }
