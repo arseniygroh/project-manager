@@ -1,3 +1,17 @@
+export function validateDeadline(selectedDateStr) {
+    const selectedDate = new Date(selectedDateStr);
+    const today = new Date();
+    selectedDate.setHours(0, 0, 0, 0);
+    today.setHours(0, 0, 0, 0);
+  
+    if (selectedDate < today) {
+      return false;
+    }
+    
+    return true;
+}
+
+
 export default function CreateProjectMenu({ onCancel, onSave }) {
     
     function handleSubmit(e) {
@@ -11,20 +25,6 @@ export default function CreateProjectMenu({ onCancel, onSave }) {
         }
         onSave(projectData); 
     };
-
-    function validateDeadline(selectedDateStr) {
-        const selectedDate = new Date(selectedDateStr);
-        const today = new Date();
-        selectedDate.setHours(0, 0, 0, 0);
-        today.setHours(0, 0, 0, 0);
-      
-        if (selectedDate < today) {
-          return false;
-        }
-        
-        return true;
-      }
-
 
     return (
         <div id="project-create-menu">
