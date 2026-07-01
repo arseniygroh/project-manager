@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { validateDeadline } from "./CreateProjectMenu";
 import Modal from "./Modal";
+import ProgressBar from "./ProgressBar";
 
 export default function Project({ project, onSaveEdit, onDelete, onAddTask, onTaskComplete }) {
     const [editing, setEditing] = useState(false);
@@ -264,6 +265,7 @@ export default function Project({ project, onSaveEdit, onDelete, onAddTask, onTa
                 {project.tasks && project.tasks.length > 0 ? renderTasks() : (
                     <p className="text-stone-400 italic text-center text-sm py-8">No tasks recorded yet.</p>
                 )}
+                {project.tasks && project.tasks.length > 0 && <ProgressBar tasks={project.tasks} />}
             </div>
         </div>
     )
